@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Quest: The European Challenge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --cream: #f5eed8;
+    --cream-dark: #e8dfc4;
+    --parchment: #d4c89a;
+    --teal-deep: #1a3a3a;
+    --teal-mid: #2c5f5f;
+    --teal-light: #3d7a7a;
+    --gold: #c9a227;
+    --gold-light: #e2bb44;
+    --gold-dim: #a07c1a;
+    --brass: #b5832a;
+    --brass-light: #d4a94c;
+    --ink: #1c1410;
+    --correct: #2d6a2d;
+    --correct-bg: #d4edda;
+    --wrong: #7a1f1f;
+    --wrong-bg: #f5d0d0;
+    --shadow: rgba(28,20,16,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--teal-deep);
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(61,122,122,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(44,95,95,0.4) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a227' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    font-family: 'Crimson Text', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(180deg, #0f2323 0%, var(--teal-deep) 100%);
+    border-bottom: 3px solid var(--gold);
+    padding: 20px 16px 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='100' cy='100' r='80' stroke='%23c9a227' stroke-width='0.5' fill='none' stroke-opacity='0.15'/%3E%3Ccircle cx='100' cy='100' r='60' stroke='%23c9a227' stroke-width='0.5' fill='none' stroke-opacity='0.1'/%3E%3Cline x1='100' y1='20' x2='100' y2='180' stroke='%23c9a227' stroke-width='0.5' stroke-opacity='0.1'/%3E%3Cline x1='20' y1='100' x2='180' y2='100' stroke='%23c9a227' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E") center/300px repeat;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .header-ornament {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: clamp(20px, 5.5vw, 30px);
+    color: var(--gold-light);
+    letter-spacing: 1px;
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    position: relative;
+  }
+  header h1 span {
+    display: block;
+    font-size: 0.6em;
+    color: var(--parchment);
+    font-weight: 400;
+    letter-spacing: 3px;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+  .header-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 10px auto 0;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 14px;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before, .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim));
+  }
+  .section-title::after {
+    background: linear-gradient(90deg, var(--gold-dim), transparent);
+  }
+
+  /* ── COUNTRY GRID ── */
+  #country-view { animation: fadeIn 0.4s ease; }
+  .country-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .country-btn {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+    border: 1.5px solid var(--parchment);
+    border-radius: 6px;
+    padding: 12px 8px;
+    font-family: 'Crimson Text', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--teal-deep);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .country-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(201,162,39,0.15), transparent);
+    transition: left 0.4s ease;
+  }
+  .country-btn:hover {
+    background: linear-gradient(135deg, #fff9e8 0%, var(--cream) 100%);
+    border-color: var(--gold);
+    color: var(--teal-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--shadow), 0 0 0 1px var(--gold-dim);
+  }
+  .country-btn:hover::before { left: 150%; }
+  .country-btn:active { transform: translateY(0); }
+
+  /* ── CHALLENGES VIEW ── */
+  #challenge-view { display: none; animation: fadeIn 0.4s ease; }
+  #challenge-view.visible { display: block; }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 20px;
+  }
+  .back-btn:hover {
+    background: rgba(201,162,39,0.12);
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+  .back-arrow { font-size: 14px; }
+
+  .country-title-card {
+    background: linear-gradient(135deg, var(--teal-mid) 0%, var(--teal-deep) 100%);
+    border: 2px solid var(--gold-dim);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .country-title-card::before {
+    content: '⚓';
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    opacity: 0.12;
+  }
+  .country-title-card h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 5vw, 24px);
+    color: var(--gold-light);
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .country-subtitle {
+    font-size: 13px;
+    color: var(--parchment);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    opacity: 0.8;
+  }
+
+  /* ── ACCORDION CHALLENGE CARDS ── */
+  .challenges-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .challenge-card {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px var(--shadow);
+    border: 1.5px solid var(--parchment);
+    transition: box-shadow 0.2s ease;
+  }
+  .challenge-card.open {
+    border-color: var(--gold-dim);
+    box-shadow: 0 4px 18px var(--shadow), 0 0 0 1px rgba(201,162,39,0.2);
+  }
+
+  .challenge-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    gap: 10px;
+    transition: background 0.2s ease;
+  }
+  .challenge-header:hover { background: rgba(201,162,39,0.08); }
+
+  .level-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+    border: 2px solid;
+  }
+  .level-1 .level-badge { background: linear-gradient(135deg,#e8f4e8,#c8e8c8); border-color: #5a9a5a; color: #2d5a2d; }
+  .level-2 .level-badge { background: linear-gradient(135deg,#fff3cd,#fde68a); border-color: var(--gold); color: var(--gold-dim); }
+  .level-3 .level-badge { background: linear-gradient(135deg,#fce4e4,#f9c2c2); border-color: #c05050; color: #7a1f1f; }
+
+  .challenge-meta { flex: 1; }
+  .challenge-level-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--teal-mid);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .challenge-topic {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--teal-deep);
+    line-height: 1.2;
+  }
+
+  .chevron {
+    width: 22px; height: 22px;
+    border: 2px solid var(--brass);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, background 0.2s;
+    font-size: 11px;
+    color: var(--brass);
+  }
+  .open .chevron { transform: rotate(180deg); background: rgba(181,131,42,0.15); }
+
+  .challenge-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .challenge-body.expanded { max-height: 800px; }
+
+  .challenge-inner {
+    padding: 0 16px 18px;
+    border-top: 1px solid var(--parchment);
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--teal-deep);
+    line-height: 1.5;
+    padding: 14px 0 14px;
+    font-style: italic;
+  }
+
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--parchment);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(255,255,255,0.55);
+    font-size: 16px;
+    color: var(--teal-deep);
+    line-height: 1.3;
+  }
+  .option-label:hover { border-color: var(--teal-light); background: rgba(44,95,95,0.07); }
+  .option-label input[type=radio] { display: none; }
+
+  .option-letter {
+    display: flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    border: 1.5px solid var(--parchment);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal-mid);
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+
+  .option-label.selected { border-color: var(--teal-mid); background: rgba(44,95,95,0.1); }
+  .option-label.selected .option-letter { background: var(--teal-mid); border-color: var(--teal-mid); color: white; }
+
+  .option-label.correct {
+    border-color: #3a8a3a;
+    background: var(--correct-bg);
+    font-weight: 600;
+  }
+  .option-label.correct .option-letter { background: var(--correct); border-color: var(--correct); color: white; }
+  .option-label.wrong {
+    border-color: #c05050;
+    background: var(--wrong-bg);
+    opacity: 0.8;
+  }
+  .option-label.wrong .option-letter { background: var(--wrong); border-color: var(--wrong); color: white; }
+  .option-label.correct::after { content: ' ✓'; color: var(--correct); font-weight: 700; margin-left: auto; }
+  .option-label.wrong::after { content: ' ✗'; color: var(--wrong); font-weight: 700; margin-left: auto; }
+
+  .reveal-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--teal-mid) 0%, var(--teal-deep) 100%);
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+  }
+  .reveal-btn:hover {
+    background: linear-gradient(135deg, #3d7a7a, var(--teal-mid));
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(201,162,39,0.2);
+  }
+  .reveal-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .reveal-btn.revealed {
+    background: linear-gradient(135deg, var(--correct) 0%, #1a4a1a 100%);
+    border-color: #5a9a5a;
+    color: #c8f0c8;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── FOOTER ORNAMENT ── */
+  .footer-ornament {
+    text-align: center;
+    color: var(--gold-dim);
+    font-size: 18px;
+    letter-spacing: 8px;
+    margin-top: 30px;
+    opacity: 0.5;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--teal-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-ornament">✦ &nbsp; &nbsp; ✦ &nbsp; &nbsp; ✦</div>
+  <h1>Capital Quest<span>The European Challenge</span></h1>
+  <div class="header-line"></div>
+</header>
+
+<main>
+
+  <!-- COUNTRY SELECTION VIEW -->
+  <div id="country-view">
+    <div class="section-title">Wähle ein Land</div>
+    <div class="country-grid" id="country-grid"></div>
+  </div>
+
+  <!-- CHALLENGE VIEW -->
+  <div id="challenge-view">
+    <button class="back-btn" onclick="showCountryView()">
+      <span class="back-arrow">←</span>
+      Zur Länderauswahl
+    </button>
+    <div class="country-title-card">
+      <h2 id="selected-country-name"></h2>
+      <div class="country-subtitle">3 Herausforderungen · Zeige dein Wissen</div>
+    </div>
+    <div class="challenges-list" id="challenges-list"></div>
+  </div>
+
+  <div class="footer-ornament">⚙ &nbsp; ✦ &nbsp; ⚙</div>
+</main>
+
+<script>
+const GAME_DATA = [
+  {
+    country: "Albanien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Albanien?", answers: ["Sarajevo","Tirana","Skopje"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt Albanien im Westen?", answers: ["Schwarzes Meer","Adriatisches Meer","Ägäisches Meer"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welches Tier ist auf der Flagge Albaniens abgebildet?", answers: ["Löwe","Doppeladler","Bär"], correct: 1 }
+    ]
+  },
+  {
+    country: "Andorra",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Andorra?", answers: ["Andorra la Vella","San Marino","Vaduz"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Zwischen welchen zwei Ländern liegt Andorra?", answers: ["Spanien und Portugal","Frankreich und Schweiz","Spanien und Frankreich"], correct: 2 },
+      { topic: "Geschichte & Wissen", question: "Wer sind die beiden Co-Fürsten (Staatsoberhäupter) von Andorra?", answers: ["Der spanische König und der Papst","Der französische Präsident und der Bischof von Urgell","Zwei gewählte andorranische Bürger"], correct: 1 }
+    ]
+  },
+  {
+    country: "Belgien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Belgien?", answers: ["Antwerpen","Brüssel","Brügge"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt Belgien?", answers: ["Nordsee","Ostsee","Mittelmeer"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welche drei offiziellen Amtssprachen gibt es in Belgien?", answers: ["Niederländisch, Französisch, Deutsch","Flämisch, Wallonisch, Englisch","Niederländisch, Französisch, Luxemburgisch"], correct: 0 }
+    ]
+  },
+  {
+    country: "Bosnien und Herzegowina",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Bosnien und Herzegowina?", answers: ["Belgrad","Zagreb","Sarajevo"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welcher Fluss fließt durch Mostar und unter der berühmten 'Alten Brücke' hindurch?", answers: ["Drina","Neretva","Sava"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Aus wie vielen Mitgliedern besteht das rotierende Staatspräsidium des Landes?", answers: ["2","3","5"], correct: 1 }
+    ]
+  },
+  {
+    country: "Bulgarien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Bulgarien?", answers: ["Sofia","Bukarest","Varna"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "An welches große Binnenmeer grenzt Bulgarien im Osten?", answers: ["Kaspisches Meer","Mittelmeer","Schwarzes Meer"], correct: 2 },
+      { topic: "Geschichte & Wissen", question: "Welches Alphabet wird in Bulgarien offiziell verwendet?", answers: ["Lateinisch","Kyrillisch","Griechisch"], correct: 1 }
+    ]
+  },
+  {
+    country: "Dänemark",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Dänemark?", answers: ["Stockholm","Oslo","Kopenhagen"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Wie heißt die Meerenge zwischen Dänemark und Schweden?", answers: ["Ärmelkanal","Öresund","Skagerrak"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welches riesige autonome Gebiet gehört zum Königreich Dänemark?", answers: ["Island","Grönland","Spitzbergen"], correct: 1 }
+    ]
+  },
+  {
+    country: "Deutschland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Deutschland?", answers: ["München","Berlin","Frankfurt"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welcher dieser Flüsse fließt NICHT durch Deutschland?", answers: ["Rhein","Elbe","Seine"], correct: 2 },
+      { topic: "Geschichte & Wissen", question: "Wie wird das deutsche Staatsoberhaupt offiziell genannt?", answers: ["Bundeskanzler","Bundespräsident","Premierminister"], correct: 1 }
+    ]
+  },
+  {
+    country: "Estland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Estland?", answers: ["Riga","Vilnius","Tallinn"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "An welchen Golf grenzt Estland im Norden?", answers: ["Finnischer Meerbusen","Bottnischer Meerbusen","Rigaer Bucht"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Zu welcher Sprachfamilie gehört die estnische Sprache?", answers: ["Slawisch","Finno-Ugrisch","Baltisch"], correct: 1 }
+    ]
+  },
+  {
+    country: "Finnland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Finnland?", answers: ["Helsinki","Tampere","Turku"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Finnland wird oft als 'Land der tausend ...' bezeichnet. Was?", answers: ["Inseln","Seen","Wälder"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welche Sprache ist neben Finnisch die zweite Amtssprache in Finnland?", answers: ["Russisch","Englisch","Schwedisch"], correct: 2 }
+    ]
+  },
+  {
+    country: "Frankreich",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Frankreich?", answers: ["Lyon","Marseille","Paris"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt Frankreich im Süden?", answers: ["Nordsee","Mittelmeer","Ostsee"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Wer war der 'Sonnenkönig' von Frankreich?", answers: ["Napoleon Bonaparte","Ludwig XIV.","Karl der Große"], correct: 1 }
+    ]
+  },
+  {
+    country: "Griechenland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Griechenland?", answers: ["Sparta","Thessaloniki","Athen"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Wie heißt die größte griechische Insel?", answers: ["Rhodos","Kreta","Korfu"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Wie heißt der höchste Berg Griechenlands, der in der Antike als Sitz der Götter galt?", answers: ["Olymp","Parnass","Athos"], correct: 0 }
+    ]
+  },
+  {
+    country: "Irland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Irland?", answers: ["Belfast","Cork","Dublin"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welcher Ozean grenzt im Westen an Irland?", answers: ["Indischer Ozean","Atlantischer Ozean","Pazifischer Ozean"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welches Symbol findet man oft als nationales Emblem Irlands (neben dem Kleeblatt)?", answers: ["Eine Harfe","Eine Rose","Eine Distel"], correct: 0 }
+    ]
+  },
+  {
+    country: "Island",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Island?", answers: ["Reykjavik","Akureyri","Keflavik"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Wofür ist die Geografie Islands besonders bekannt?", answers: ["Dichte Laubwälder","Vulkane und Geysire","Große Wüstengebiete"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Wie heißt das isländische Parlament, das als eines der ältesten der Welt gilt?", answers: ["Althing","Duma","Knesset"], correct: 0 }
+    ]
+  },
+  {
+    country: "Italien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Italien?", answers: ["Mailand","Rom","Neapel"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welches Gebirge durchzieht fast die gesamte italienische Halbinsel?", answers: ["Alpen","Pyrenäen","Apennin"], correct: 2 },
+      { topic: "Geschichte & Wissen", question: "Welcher unabhängige Zwergstaat liegt vollständig innerhalb der Stadt Rom?", answers: ["San Marino","Vatikanstadt","Monaco"], correct: 1 }
+    ]
+  },
+  {
+    country: "Kroatien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Kroatien?", answers: ["Split","Dubrovnik","Zagreb"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt die lange Küste Kroatiens?", answers: ["Schwarzes Meer","Adriatisches Meer","Tyrrhenisches Meer"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welche Währung nutzte Kroatien vor der Einführung des Euro im Jahr 2023?", answers: ["Kuna","Dinar","Forint"], correct: 0 }
+    ]
+  },
+  {
+    country: "Lettland",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Lettland?", answers: ["Vilnius","Tallinn","Riga"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt Lettland?", answers: ["Nordsee","Ostsee","Schwarzes Meer"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Zu welcher der folgenden Staatengruppen gehört Lettland?", answers: ["Skandinavien","Baltikum","Kaukasus"], correct: 1 }
+    ]
+  },
+  {
+    country: "Liechtenstein",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Liechtenstein?", answers: ["Schaan","Vaduz","Balzers"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welcher Fluss bildet die westliche Grenze Liechtensteins zur Schweiz?", answers: ["Rhein","Donau","Inn"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welche Regierungsform hat Liechtenstein?", answers: ["Parlamentarische Republik","Konstitutionelle Erbmonarchie","Absolute Monarchie"], correct: 1 }
+    ]
+  },
+  {
+    country: "Litauen",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Litauen?", answers: ["Riga","Vilnius","Kaunas"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Die Kurische Nehrung (eine Landzunge) teilt Litauen mit welchem anderen Land?", answers: ["Polen","Russland (Kaliningrad)","Lettland"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Litauen war das erste Land, das 1990 seine Unabhängigkeit von welchem Staat erklärte?", answers: ["Deutsches Reich","Schweden","Sowjetunion"], correct: 2 }
+    ]
+  },
+  {
+    country: "Luxemburg",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Luxemburg?", answers: ["Esch","Luxemburg (Stadt)","Schengen"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welcher Fluss bildet einen Teil der Grenze zwischen Luxemburg und Deutschland?", answers: ["Mosel","Rhein","Saar"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welchen einmaligen Titel trägt das Staatsoberhaupt von Luxemburg?", answers: ["König","Großherzog","Fürst"], correct: 1 }
+    ]
+  },
+  {
+    country: "Malta",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Malta?", answers: ["Valletta","Mdina","Sliema"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "In welchem Meer liegt der Inselstaat Malta?", answers: ["Rotes Meer","Mittelmeer","Atlantik"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welcher berühmte Ritterorden beherrschte Malta über Jahrhunderte?", answers: ["Templerorden","Johanniterorden (Malteserorden)","Deutscher Orden"], correct: 1 }
+    ]
+  },
+  {
+    country: "Moldau",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt der Republik Moldau?", answers: ["Chișinău","Minsk","Kiew"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Welcher Fluss ist Namensgeber für die abtrünnige Region Transnistrien?", answers: ["Dnipro","Pruth","Dnister"], correct: 2 },
+      { topic: "Geschichte & Wissen", question: "Welche Sprache ist die offizielle Amtssprache der Moldau (identisch mit dem Nachbarland)?", answers: ["Russisch","Rumänisch","Bulgarisch"], correct: 1 }
+    ]
+  },
+  {
+    country: "Monaco",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Monaco?", answers: ["Monte Carlo","Monaco (Stadtstaat)","Nizza"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "An welcher berühmten Küste liegt Monaco?", answers: ["Côte d'Azur (Französische Riviera)","Costa del Sol","Amalfiküste"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welche Familie regiert das Fürstentum Monaco seit dem 13. Jahrhundert?", answers: ["Bourbonen","Grimaldi","Habsburg"], correct: 1 }
+    ]
+  },
+  {
+    country: "Montenegro",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Montenegro?", answers: ["Podgorica","Pristina","Skopje"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Wie lautet die deutsche Übersetzung des Landesnamens 'Montenegro'?", answers: ["Rotes Land","Schwarzer Berg","Weißes Tal"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welche Währung nutzt Montenegro, obwohl es kein offizielles Mitglied der Eurozone ist?", answers: ["Dinar","US-Dollar","Euro"], correct: 2 }
+    ]
+  },
+  {
+    country: "Niederlande",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt der Niederlande?", answers: ["Den Haag","Rotterdam","Amsterdam"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Wie nennt man die unter dem Meeresspiegel gewonnenen Landflächen der Niederlande?", answers: ["Polder","Fjorde","Deltas"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Wo befindet sich der Regierungssitz der Niederlande (nicht die Hauptstadt)?", answers: ["Utrecht","Den Haag","Maastricht"], correct: 1 }
+    ]
+  },
+  {
+    country: "Nordmazedonien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Nordmazedonien?", answers: ["Skopje","Sofia","Tirana"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Welcher See, einer der ältesten der Erde, liegt an der Grenze zu Albanien?", answers: ["Skutarisee","Ohridsee","Plattensee"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Wegen eines Namensstreits mit welchem Land wurde das Land 2019 in 'Nordmazedonien' umbenannt?", answers: ["Bulgarien","Serbien","Griechenland"], correct: 2 }
+    ]
+  },
+  {
+    country: "Norwegen",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Norwegen?", answers: ["Bergen","Oslo","Stockholm"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Wie nennt man die tiefen, steilwandigen Meeresbuchten der norwegischen Küste?", answers: ["Rias","Fjorde","Schären"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Norwegen ist kein Mitglied der Europäischen Union (EU). Wahr oder falsch?", answers: ["Wahr","Falsch","Es ist ein halbes Mitglied"], correct: 0 }
+    ]
+  },
+  {
+    country: "Österreich",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Österreich?", answers: ["Salzburg","Wien","Graz"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welcher große Fluss fließt durch Wien?", answers: ["Donau","Rhein","Elbe"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Wie viele Bundesländer hat Österreich?", answers: ["7","9","11"], correct: 1 }
+    ]
+  },
+  {
+    country: "Polen",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Polen?", answers: ["Krakau","Warschau","Danzig"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Welcher ist der längste Fluss Polens?", answers: ["Oder","Weichsel","Elbe"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welcher berühmte Astronom, der behauptete die Erde drehe sich um die Sonne, stammte aus Polen?", answers: ["Galileo Galilei","Nikolaus Kopernikus","Johannes Kepler"], correct: 1 }
+    ]
+  },
+  {
+    country: "Portugal",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Portugal?", answers: ["Porto","Lissabon","Faro"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "An welchen Ozean grenzt Portugal im Westen und Süden?", answers: ["Mittelmeer","Atlantischer Ozean","Indischer Ozean"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welche zwei autonomen Inselgruppen im Atlantik gehören zu Portugal?", answers: ["Kanaren und Balearen","Azoren und Madeira","Färöer und Shetlandinseln"], correct: 1 }
+    ]
+  },
+  {
+    country: "Rumänien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Rumänien?", answers: ["Budapest","Belgrad","Bukarest"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welches Gebirge bildet einen großen Bogen mitten durch Rumänien?", answers: ["Karpaten","Alpen","Balkan"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welche historische Region in Rumänien wird oft mit der Legende von Graf Dracula verbunden?", answers: ["Walachei","Moldau","Siebenbürgen (Transsilvanien)"], correct: 2 }
+    ]
+  },
+  {
+    country: "Schweden",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Schweden?", answers: ["Göteborg","Stockholm","Malmö"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "An welches Meer grenzt Schweden im Osten?", answers: ["Nordsee","Ostsee","Barentssee"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welcher prestigeträchtige Preis wird jährlich in Stockholm verliehen?", answers: ["Oscar","Pulitzer-Preis","Nobelpreis"], correct: 2 }
+    ]
+  },
+  {
+    country: "Schweiz",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die de-facto Hauptstadt (Bundesstadt) der Schweiz?", answers: ["Zürich","Genf","Bern"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welcher berühmte Schweizer Alpenberg hat eine markante pyramidenartige Form?", answers: ["Mont Blanc","Matterhorn","Zugspitze"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Aus wie vielen Kantonen besteht die Schweiz?", answers: ["16","26","20"], correct: 1 }
+    ]
+  },
+  {
+    country: "Serbien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Serbien?", answers: ["Belgrad","Zagreb","Sarajevo"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "An welchem großen europäischen Fluss liegt die Hauptstadt Belgrad?", answers: ["Rhein","Donau","Wolga"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welches kyrillische Alphabet wird in Serbien (neben dem lateinischen) offiziell verwendet?", answers: ["Griechisch","Serbisch-Kyrillisch","Russisch"], correct: 1 }
+    ]
+  },
+  {
+    country: "Slowakei",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt der Slowakei?", answers: ["Bratislava","Prag","Wien"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Welcher Gebirgszug, der höchste Teil der Karpaten, liegt größtenteils in der Slowakei?", answers: ["Hohe Tatra","Alpen","Riesengebirge"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Mit welchem Land bildete die Slowakei bis 1992 einen gemeinsamen Staat?", answers: ["Ungarn","Österreich","Tschechien"], correct: 2 }
+    ]
+  },
+  {
+    country: "Slowenien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Slowenien?", answers: ["Ljubljana","Zagreb","Bratislava"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Hat Slowenien einen Zugang zum Meer?", answers: ["Nein, es ist ein Binnenstaat.","Ja, einen kurzen Küstenstreifen an der Adria.","Ja, an der Ostsee."], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Welche Währung verwendet Slowenien?", answers: ["Tolar","Kuna","Euro"], correct: 2 }
+    ]
+  },
+  {
+    country: "Spanien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Spanien?", answers: ["Barcelona","Madrid","Sevilla"], correct: 1 },
+      { topic: "Gewässer & Geografie", question: "Auf welcher Halbinsel liegt Spanien?", answers: ["Iberische Halbinsel","Balkanhalbinsel","Apenninhalbinsel"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Welche Regierungsform hat Spanien heute?", answers: ["Parlamentarische Republik","Parlamentarische Monarchie","Absolute Monarchie"], correct: 1 }
+    ]
+  },
+  {
+    country: "Tschechien",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Tschechien?", answers: ["Prag","Brünn","Ostrava"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Welcher berühmte Fluss entspringt in Tschechien und fließt durch Prag?", answers: ["Elbe","Moldau (Vltava)","Donau"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Tschechien setzt sich historisch aus Böhmen, Mähren und welchem dritten Teil zusammen?", answers: ["Schlesien (Tschechisch-Schlesien)","Galizien","Pommern"], correct: 0 }
+    ]
+  },
+  {
+    country: "Ukraine",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt der Ukraine?", answers: ["Charkiw","Odessa","Kiew"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welcher große Fluss teilt die Ukraine in eine westliche und östliche Hälfte?", answers: ["Dnipro","Don","Wolga"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Die Ukraine ist die flächenmäßig größte vollständig in Europa liegende Nation. Wahr oder falsch?", answers: ["Wahr","Falsch"], correct: 0 }
+    ]
+  },
+  {
+    country: "Ungarn",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Ungarn?", answers: ["Budapest","Bukarest","Prag"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "Welcher See in Ungarn ist der größte Binnensee Mitteleuropas?", answers: ["Bodensee","Plattensee (Balaton)","Genfersee"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Zu welcher Sprachfamilie gehört das Ungarische?", answers: ["Slawisch","Romanisch","Finno-Ugrisch"], correct: 2 }
+    ]
+  },
+  {
+    country: "Vereinigtes Königreich",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt des Vereinigten Königreichs?", answers: ["Manchester","Edinburgh","London"], correct: 2 },
+      { topic: "Gewässer & Geografie", question: "Welches Gewässer trennt das Vereinigte Königreich vom europäischen Festland?", answers: ["Ärmelkanal","Nord-Ostsee-Kanal","Straße von Gibraltar"], correct: 0 },
+      { topic: "Geschichte & Wissen", question: "Aus welchen vier Landesteilen besteht das Vereinigte Königreich?", answers: ["England, Schottland, Wales, Irland","England, Schottland, Wales, Nordirland","England, Schottland, Bretagne, Wales"], correct: 1 }
+    ]
+  },
+  {
+    country: "Zypern",
+    levels: [
+      { topic: "Hauptstadt", question: "Wie heißt die Hauptstadt von Zypern?", answers: ["Nikosia","Larnaka","Paphos"], correct: 0 },
+      { topic: "Gewässer & Geografie", question: "In welchem Meer liegt die Insel Zypern?", answers: ["Schwarzes Meer","Mittelmeer","Rotes Meer"], correct: 1 },
+      { topic: "Geschichte & Wissen", question: "Zypern ist de facto geteilt in die Republik Zypern (Süden) und welchen nördlichen Teil?", answers: ["Türkische Republik Nordzypern","Griechische Republik Nordzypern","Britische Überseegebiete"], correct: 0 }
+    ]
+  }
+];
+
+const LEVEL_LABELS = ["I","II","III"];
+const LEVEL_NAMES = ["Level 1","Level 2","Level 3"];
+const LETTERS = ["A","B","C","D"];
+
+// ── Build country grid
+const grid = document.getElementById('country-grid');
+GAME_DATA.sort((a,b)=>a.country.localeCompare(b.country,'de')).forEach(data => {
+  const btn = document.createElement('button');
+  btn.className = 'country-btn';
+  btn.textContent = data.country;
+  btn.onclick = () => showChallenges(data);
+  grid.appendChild(btn);
+});
+
+function showCountryView() {
+  document.getElementById('challenge-view').classList.remove('visible');
+  document.getElementById('country-view').style.display = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showChallenges(data) {
+  document.getElementById('country-view').style.display = 'none';
+  document.getElementById('selected-country-name').textContent = data.country;
+
+  const list = document.getElementById('challenges-list');
+  list.innerHTML = '';
+
+  data.levels.forEach((level, i) => {
+    const card = document.createElement('div');
+    card.className = `challenge-card level-${i+1}`;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'challenge-header';
+    header.innerHTML = `
+      <div class="level-badge">${LEVEL_LABELS[i]}</div>
+      <div class="challenge-meta">
+        <div class="challenge-level-name">${LEVEL_NAMES[i]}</div>
+        <div class="challenge-topic">${level.topic}</div>
+      </div>
+      <div class="chevron">▾</div>
+    `;
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'challenge-body';
+    const inner = document.createElement('div');
+    inner.className = 'challenge-inner';
+
+    // Question
+    const q = document.createElement('div');
+    q.className = 'question-text';
+    q.textContent = level.question;
+    inner.appendChild(q);
+
+    // Options
+    const ul = document.createElement('ul');
+    ul.className = 'options-list';
+    const labels = [];
+
+    level.answers.forEach((ans, j) => {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      label.className = 'option-label';
+      label.innerHTML = `
+        <input type="radio" name="q_${data.country}_${i}" value="${j}">
+        <span class="option-letter">${LETTERS[j]}</span>
+        <span>${ans}</span>
+      `;
+      label.querySelector('input').addEventListener('change', () => {
+        labels.forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+      });
+      labels.push(label);
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+    inner.appendChild(ul);
+
+    // Reveal button
+    const revealBtn = document.createElement('button');
+    revealBtn.className = 'reveal-btn';
+    revealBtn.textContent = '🔍 Lösung anzeigen';
+    let revealed = false;
+    revealBtn.onclick = () => {
+      if (revealed) return;
+      revealed = true;
+      labels.forEach((label, j) => {
+        label.style.cursor = 'default';
+        label.querySelector('input').disabled = true;
+        if (j === level.correct) {
+          label.classList.remove('selected');
+          label.classList.add('correct');
+        } else {
+          label.classList.remove('selected');
+          label.classList.add('wrong');
+        }
+      });
+      revealBtn.classList.add('revealed');
+      revealBtn.textContent = '✓ Lösung aufgedeckt';
+      revealBtn.disabled = true;
+    };
+    inner.appendChild(revealBtn);
+    body.appendChild(inner);
+
+    // Toggle accordion
+    header.addEventListener('click', () => {
+      const isOpen = card.classList.contains('open');
+      // Close all
+      list.querySelectorAll('.challenge-card').forEach(c => {
+        c.classList.remove('open');
+        c.querySelector('.challenge-body').classList.remove('expanded');
+      });
+      if (!isOpen) {
+        card.classList.add('open');
+        body.classList.add('expanded');
+      }
+    });
+
+    card.appendChild(header);
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+
+  const cv = document.getElementById('challenge-view');
+  cv.classList.add('visible');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
